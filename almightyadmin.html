@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Almighty Gym — Admin Panel</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    :root{
+      --bg:#080808;--bg1:#101010;--bg2:#181818;--bg3:#222;
+      --red:#b03025;--red2:#962519;--red-g:rgba(176,48,37,.15);
+      --gold:#c9a84c;--green:#2e9e5b;
+      --txt0:#e8e8e8;--txt1:#999;--txt2:#505050;
+      --bdr:rgba(255,255,255,.07);--bdr2:rgba(255,255,255,.13);
+      --shadow:0 8px 40px rgba(0,0,0,.6);--rad:10px;--t:.3s ease;
+    }
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt0);min-height:100vh;display:flex;flex-direction:column;}
+    a{text-decoration:none;color:inherit;}
+    ul{list-style:none;}
+    /* LOGIN */
+    #loginScreen{position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;}
+    .login-box{background:var(--bg2);border:1px solid var(--bdr2);border-top:2px solid var(--red);border-radius:16px;padding:40px 36px;width:100%;max-width:420px;box-shadow:var(--shadow);}
+    .login-logo{font-size:2.8rem;text-align:center;margin-bottom:6px;}
+    .login-box h2{text-align:center;font-size:1.5rem;margin-bottom:4px;}
+    .login-box p{text-align:center;font-size:.85rem;color:var(--txt1);margin-bottom:28px;}
+    .login-err{display:none;background:rgba(176,48,37,.18);border:1px solid var(--red);color:#e06050;padding:10px 14px;border-radius:8px;font-size:.85rem;margin-bottom:16px;text-align:center;}
+    /* LAYOUT */
+    .layout{display:flex;height:100vh;overflow:hidden;}
+    .sidebar{width:240px;min-width:240px;background:var(--bg1);border-right:1px solid var(--bdr);display:flex;flex-direction:column;overflow-y:auto;}
+    .sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;}
+    .sb-logo span{color:var(--red);}
+    .sb-nav{padding:10px 0;flex:1;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:12px 20px;font-size:.88rem;color:var(--txt1);cursor:pointer;transition:var(--t);border-left:3px solid transparent;}
+    .nav-item:hover{color:var(--txt0);background:rgba(255,255,255,.04);}
+    .nav-item.active{color:var(--txt0);background:rgba(176,48,37,.1);border-left-color:var(--red);}
+    .nav-item i{width:18px;text-align:center;font-size:.9rem;}
+    .sb-footer{padding:16px 20px;border-top:1px solid var(--bdr);display:flex;flex-direction:column;gap:10px;}
+    .logout-btn{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--txt1);cursor:pointer;transition:var(--t);}
+    .logout-btn:hover{color:var(--red);}
+    .main{flex:1;overflow-y:auto;background:var(--bg);}
+    .topbar{background:var(--bg1);border-bottom:1px solid var(--bdr);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+    .topbar-title{font-weight:700;font-size:1rem;}
+    .mob-toggle{display:none;background:none;border:none;color:var(--txt0);font-size:1.2rem;cursor:pointer;}
+    .content{padding:28px;}
+    /* PANELS */
+    .panel{display:none;}.panel.active{display:block;}
+    /* STATS */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px;}
+    .stat-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rad);padding:20px;}
+    .s-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:12px;}
+    .s-val{font-size:1.8rem;font-weight:700;line-height:1;margin-bottom:4px;}
+    .s-lbl{font-size:.76rem;color:var(--txt1);}
+    .ic-r{background:rgba(176,48,37,.15);color:var(--red);}
+    .ic-g{background:rgba(46,158,91,.15);color:var(--green);}
+    .ic-go{background:rgba(201,168,76,.15);color:var(--gold);}
+    .ic-b{background:rgba(59,130,246,.15);color:#3b82f6;}
+    /* TABLE */
+    .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;}
+    .sec-head h3{font-size:.95rem;font-weight:700;}
+    .search-bar{display:flex;align-items:center;gap:9px;background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:8px 13px;min-width:220px;}
+    .search-bar input{background:none;border:none;outline:none;color:var(--txt0);font-size:.85rem;width:100%;}
+    .search-bar i{color:var(--txt1);font-size:.82rem;}
+    .table-wrap{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rad);overflow:auto;}
+    table{width:100%;border-collapse:collapse;min-width:680px;}
+    thead tr{background:rgba(255,255,255,.04);border-bottom:1px solid var(--bdr);}
+    th{text-align:left;padding:11px 14px;font-size:.76rem;font-weight:600;color:var(--txt1);text-transform:uppercase;letter-spacing:.08em;}
+    tbody tr{border-bottom:1px solid var(--bdr);transition:var(--t);}
+    tbody tr:last-child{border-bottom:none;}
+    tbody tr:hover{background:rgba(255,255,255,.025);}
+    td{padding:12px 14px;font-size:.86rem;color:var(--txt0);}
+    td.muted{color:var(--txt1);}
+    .pb{display:inline-block;padding:3px 9px;border-radius:50px;font-size:.73rem;font-weight:600;}
+    .pb-b{background:rgba(201,168,76,.15);color:var(--gold);}
+    .pb-p{background:rgba(176,48,37,.18);color:#d07060;}
+    .pb-e{background:rgba(59,130,246,.15);color:#6aaeef;}
+    .pb-o{background:rgba(255,255,255,.08);color:var(--txt1);}
+    .act-btns{display:flex;gap:5px;}
+    .act-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--bdr);background:var(--bg3);color:var(--txt1);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:var(--t);}
+    .act-btn:hover{border-color:var(--red);color:var(--red);}
+    .act-btn.del:hover{border-color:#ef4444;color:#ef4444;}
+    /* FORMS */
+    .card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rad);padding:24px;margin-bottom:20px;}
+    .card h4{font-size:.9rem;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+    .card .desc{font-size:.8rem;color:var(--txt1);margin-bottom:18px;}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .form-group{display:flex;flex-direction:column;gap:6px;}
+    .form-group label{font-size:.78rem;font-weight:600;color:var(--txt1);}
+    .form-group input,.form-group textarea,.form-group select{background:var(--bg);border:1px solid var(--bdr);border-radius:7px;padding:9px 12px;color:var(--txt0);font-family:'Inter',sans-serif;font-size:.86rem;outline:none;transition:var(--t);resize:none;}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--red);box-shadow:0 0 0 2px rgba(176,48,37,.12);}
+    .form-group input::placeholder{color:var(--txt2);}
+    .notif{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;background:var(--red);color:#fff;border-radius:9px;font-size:.63rem;font-weight:700;margin-left:auto;}
+    /* BUTTONS */
+    .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:var(--t);}
+    .btn-red{background:var(--red);color:#fff;}
+    .btn-red:hover{background:var(--red2);transform:translateY(-1px);}
+    .btn-green{background:#1e7e45;color:#fff;}
+    .btn-green:hover{background:#17693a;}
+    .btn-ghost{background:transparent;color:var(--txt0);border:1px solid var(--bdr2);}
+    .btn-ghost:hover{border-color:var(--red);color:var(--red);}
+    .btn-gold{background:rgba(201,168,76,.15);color:var(--gold);border:1px solid rgba(201,168,76,.3);}
+    .btn-gold:hover{background:rgba(201,168,76,.25);}
+    .toast{display:none;align-items:center;gap:8px;background:rgba(46,158,91,.12);border:1px solid rgba(46,158,91,.3);color:var(--green);padding:9px 14px;border-radius:8px;font-size:.83rem;margin-top:12px;}
+    /* EMPTY */
+    .empty{text-align:center;padding:50px 20px;}
+    .empty i{font-size:2.2rem;color:var(--txt2);margin-bottom:12px;display:block;}
+    .empty p{color:var(--txt1);font-size:.88rem;}
+    /* PHOTO GRID */
+    .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+    .photo-item{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rad);overflow:hidden;transition:var(--t);}
+    .photo-item:hover{border-color:var(--bdr2);}
+    .photo-preview{position:relative;height:160px;overflow:hidden;background:var(--bg3);}
+    .photo-preview img{width:100%;height:100%;object-fit:cover;filter:brightness(.8);transition:transform .4s;}
+    .photo-item:hover .photo-preview img{transform:scale(1.05);}
+    .photo-overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:var(--t);}
+    .photo-item:hover .photo-overlay{opacity:1;}
+    .photo-body{padding:14px;}
+    .photo-body label{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--txt1);margin-bottom:6px;}
+    .photo-body .photo-name{font-size:.85rem;font-weight:600;color:var(--txt0);margin-bottom:10px;}
+    .url-input{background:var(--bg);border:1px solid var(--bdr);border-radius:6px;padding:8px 11px;color:var(--txt0);font-size:.8rem;width:100%;outline:none;transition:var(--t);font-family:'Inter',sans-serif;}
+    .url-input:focus{border-color:var(--red);box-shadow:0 0 0 2px rgba(176,48,37,.1);}
+    .photo-actions{display:flex;gap:8px;margin-top:10px;}
+    .photo-actions .btn{flex:1;justify-content:center;padding:7px 10px;font-size:.78rem;}
+    /* DOWNLOAD SECTION */
+    .download-banner{background:linear-gradient(135deg,rgba(176,48,37,.15),rgba(201,168,76,.08));border:1px solid rgba(201,168,76,.25);border-radius:var(--rad);padding:24px;margin-bottom:24px;display:flex;align-items:center;gap:20px;}
+    .dl-icon{font-size:2.2rem;flex-shrink:0;}
+    .dl-text h4{font-size:1rem;font-weight:700;margin-bottom:4px;}
+    .dl-text p{font-size:.83rem;color:var(--txt1);line-height:1.5;}
+    .dl-btns{margin-left:auto;display:flex;gap:10px;flex-shrink:0;}
+    /* MOBILE */
+    @media(max-width:900px){
+      .stats-grid{grid-template-columns:1fr 1fr;}
+      .photo-grid{grid-template-columns:1fr 1fr;}
+      .form-grid{grid-template-columns:1fr;}
+    }
+    @media(max-width:768px){
+      .sidebar{position:fixed;left:-240px;top:0;bottom:0;z-index:200;transition:left .3s;box-shadow:var(--shadow);}
+      .sidebar.open{left:0;}
+      .mob-toggle{display:block;}
+      .content{padding:16px;}
+      .topbar{padding:0 16px;}
+      .download-banner{flex-direction:column;}
+      .dl-btns{margin-left:0;width:100%;}
+      .dl-btns .btn{flex:1;justify-content:center;}
+    }
+    @media(max-width:560px){
+      .stats-grid{grid-template-columns:1fr;}
+      .photo-grid{grid-template-columns:1fr;}
+      .sec-head{flex-direction:column;align-items:flex-start;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">💪</div>
+    <h2>Admin Login</h2>
+    <p>Almighty Gym — Control Panel</p>
+    <div class="login-err" id="loginErr">❌ Wrong username or password.</div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="admin" autocomplete="off" />
+    </div>
+    <div class="form-group" style="margin-bottom:20px;">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" />
+    </div>
+    <button class="btn btn-red" style="width:100%;justify-content:center;padding:11px;" onclick="doLogin()">
+      <i class="fas fa-sign-in-alt"></i> Login to Admin Panel
+    </button>
+    <p style="text-align:center;font-size:.74rem;color:var(--txt2);margin-top:14px;">Default password: <strong style="color:var(--txt1);">almighty@123</strong></p>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="layout" id="mainLayout" style="display:none;">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">💪 <span>ALMIGHTY</span> GYM</div>
+    <nav class="sb-nav">
+      <div class="nav-item active" onclick="showPanel('dashboard',this)"><i class="fas fa-th-large"></i> Dashboard</div>
+      <div class="nav-item" onclick="showPanel('leads',this)"><i class="fas fa-users"></i> Enquiries<span class="notif" id="leadCount">0</span></div>
+      <div class="nav-item" onclick="showPanel('photos',this)"><i class="fas fa-images"></i> Change Photos</div>
+      <div class="nav-item" onclick="showPanel('settings',this)"><i class="fas fa-cog"></i> Settings</div>
+      <div class="nav-item" onclick="showPanel('export',this)"><i class="fas fa-download"></i> Export &amp; Deploy</div>
+    </nav>
+    <div class="sb-footer">
+      <a href="index.html" target="_blank" class="nav-item" style="padding:10px 0;font-size:.84rem;color:var(--txt1);border:none;">
+        <i class="fas fa-external-link-alt"></i> View Live Site
+      </a>
+      <div class="logout-btn" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="mob-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+        <span class="topbar-title" id="panelTitle">Dashboard</span>
+      </div>
+      <span style="font-size:.8rem;color:var(--txt1);">Almighty Gym Admin</span>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="s-icon ic-r"><i class="fas fa-paper-plane"></i></div><div class="s-val" id="s-total">0</div><div class="s-lbl">Total Enquiries</div></div>
+          <div class="stat-card"><div class="s-icon ic-g"><i class="fas fa-user-check"></i></div><div class="s-val" id="s-today">0</div><div class="s-lbl">Today's Enquiries</div></div>
+          <div class="stat-card"><div class="s-icon ic-go"><i class="fas fa-fire"></i></div><div class="s-val" id="s-pro">0</div><div class="s-lbl">Pro Plan Interest</div></div>
+          <div class="stat-card"><div class="s-icon ic-b"><i class="fas fa-crown"></i></div><div class="s-val" id="s-elite">0</div><div class="s-lbl">Elite Plan Interest</div></div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:.9rem;">Recent Enquiries</strong>
+            <button class="btn btn-ghost" style="padding:6px 14px;font-size:.78rem;" onclick="showPanel('leads',null)">View All →</button>
+          </div>
+          <div id="recentTable"></div>
+        </div>
+      </div>
+
+      <!-- LEADS -->
+      <div class="panel" id="panel-leads">
+        <div class="sec-head">
+          <h3>All Enquiries</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="search-bar"><i class="fas fa-search"></i><input type="text" id="searchQ" placeholder="Search name, phone..." oninput="renderLeads()" /></div>
+            <button class="btn btn-green" onclick="exportCSV()"><i class="fas fa-file-csv"></i> Export CSV</button>
+            <button class="btn btn-ghost" onclick="clearLeads()" style="color:#ef4444;border-color:#ef444450;"><i class="fas fa-trash"></i> Clear All</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="leadsTable"></div>
+      </div>
+
+      <!-- CHANGE PHOTOS -->
+      <div class="panel" id="panel-photos">
+        <div class="download-banner">
+          <div class="dl-icon">📸</div>
+          <div class="dl-text">
+            <h4>Change Any Photo — Super Easy!</h4>
+            <p>Paste a new image URL below for any photo. Preview it instantly. When done, click <strong style="color:var(--gold);">"Export Updated index.html"</strong> from the Export tab — download and upload to GitHub. Done!</p>
+          </div>
+        </div>
+        <div class="photo-grid" id="photoGrid"></div>
+        <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-red" onclick="applyPhotoChanges()"><i class="fas fa-check"></i> Save All Photo Changes</button>
+          <button class="btn btn-gold" onclick="showPanel('export',null)"><i class="fas fa-download"></i> Go to Export → Download Updated Site</button>
+        </div>
+        <div class="toast" id="photo-toast" style="margin-top:14px;"><i class="fas fa-check-circle"></i> Photo changes saved! Go to Export tab to download updated site.</div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="panel" id="panel-settings">
+        <div class="card">
+          <h4><i class="fas fa-phone" style="color:var(--red);"></i> Contact Information</h4>
+          <p class="desc">Update gym contact details — phone, WhatsApp, email, address.</p>
+          <div class="form-grid">
+            <div class="form-group"><label>Phone Number</label><input type="tel" id="s-phone" placeholder="+91 99999 99999" /></div>
+            <div class="form-group"><label>WhatsApp Number (no + or spaces)</label><input type="text" id="s-wa" placeholder="919999999999" /></div>
+            <div class="form-group"><label>Email Address</label><input type="email" id="s-email" placeholder="info@almightygym.in" /></div>
+            <div class="form-group"><label>Pincode</label><input type="text" id="s-pin" placeholder="122505" /></div>
+            <div class="form-group" style="grid-column:span 2;"><label>Address</label><input type="text" id="s-addr" placeholder="123 Power Street, Fitness Nagar, Gurugram" /></div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-red" onclick="saveContact()"><i class="fas fa-save"></i> Save Contact</button>
+            <div class="toast" id="toast-contact" style="margin-top:0;"><i class="fas fa-check-circle"></i> Saved!</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4><i class="fas fa-clock" style="color:var(--gold);"></i> Timings & Social</h4>
+          <p class="desc">Update gym timings and social media links.</p>
+          <div class="form-grid">
+            <div class="form-group"><label>Weekday Timings</label><input type="text" id="s-t1" placeholder="Mon–Sat: 5:00 AM – 11:00 PM" /></div>
+            <div class="form-group"><label>Sunday Timings</label><input type="text" id="s-t2" placeholder="Sun: 6:00 AM – 8:00 PM" /></div>
+            <div class="form-group"><label>Instagram URL</label><input type="text" id="s-ig" placeholder="https://instagram.com/almightygym" /></div>
+            <div class="form-group"><label>Facebook URL</label><input type="text" id="s-fb" placeholder="https://facebook.com/almightygym" /></div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-red" onclick="saveMisc()"><i class="fas fa-save"></i> Save Details</button>
+            <div class="toast" id="toast-misc" style="margin-top:0;"><i class="fas fa-check-circle"></i> Saved!</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4><i class="fas fa-lock" style="color:#6aaeef;"></i> Change Admin Password</h4>
+          <p class="desc">Update your admin login password.</p>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="form-group"><label>New Password</label><input type="password" id="s-np" placeholder="Enter new password" /></div>
+            <div class="form-group"><label>Confirm Password</label><input type="password" id="s-cp" placeholder="Confirm new password" /></div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-red" onclick="savePass()"><i class="fas fa-save"></i> Change Password</button>
+            <div class="toast" id="toast-pass" style="margin-top:0;"><i class="fas fa-check-circle"></i> Password changed!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT & DEPLOY -->
+      <div class="panel" id="panel-export">
+        <div class="download-banner">
+          <div class="dl-icon">🚀</div>
+          <div class="dl-text">
+            <h4>Export Your Updated Website</h4>
+            <p>All your changes (photos, contact, address) are baked into the file. Download → Replace on GitHub → Vercel auto-deploys. <strong style="color:var(--gold);">Your site goes live instantly!</strong></p>
+          </div>
+          <div class="dl-btns">
+            <button class="btn btn-gold" onclick="generateExport()"><i class="fas fa-code"></i> Generate &amp; Download index.html</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4><i class="fas fa-rocket" style="color:var(--red);"></i> Step-by-Step Deploy Guide</h4>
+          <p class="desc">How to publish your changes live on Vercel in 3 easy steps.</p>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;gap:13px;padding:13px 16px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:8px;">
+              <div style="width:28px;height:28px;min-width:28px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;">1</div>
+              <div><strong style="display:block;margin-bottom:3px;font-size:.88rem;">Click "Generate & Download index.html"</strong><p style="font-size:.8rem;color:var(--txt1);">All your custom photos, contact info & address will be baked into the file.</p></div>
+            </div>
+            <div style="display:flex;gap:13px;padding:13px 16px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:8px;">
+              <div style="width:28px;height:28px;min-width:28px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;">2</div>
+              <div><strong style="display:block;margin-bottom:3px;font-size:.88rem;">Go to your GitHub Repository</strong><p style="font-size:.8rem;color:var(--txt1);">Open <strong>github.com/YOUR-USERNAME/almighty-gym</strong>. Click <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.78rem;">Add File → Upload files</code>. Drag the new <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:.78rem;">index.html</code>. It will replace the old one.</p></div>
+            </div>
+            <div style="display:flex;gap:13px;padding:13px 16px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:8px;">
+              <div style="width:28px;height:28px;min-width:28px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:#fff;">3</div>
+              <div><strong style="display:block;margin-bottom:3px;font-size:.88rem;">Vercel Auto-Deploys ✅</strong><p style="font-size:.8rem;color:var(--txt1);">Vercel detects the GitHub push and deploys automatically within 30 seconds. Your live site is updated!</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4><i class="fas fa-image" style="color:var(--gold);"></i> How to Find Free Dark Gym Photos</h4>
+          <p class="desc">Best sources for free, high-quality, dark aesthetic gym photos with no watermark.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <a href="https://unsplash.com/s/photos/dark-gym" target="_blank" style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:8px;transition:var(--t);" onmouseover="this.style.borderColor='var(--red)'" onmouseout="this.style.borderColor='var(--bdr)'">
+              <span style="font-size:1.5rem;">🖼</span>
+              <div><strong style="display:block;font-size:.85rem;">Unsplash</strong><p style="font-size:.78rem;color:var(--txt1);">unsplash.com — 100% free, no watermark</p></div>
+            </a>
+            <a href="https://www.pexels.com/search/dark%20gym/" target="_blank" style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:8px;transition:var(--t);" onmouseover="this.style.borderColor='var(--red)'" onmouseout="this.style.borderColor='var(--bdr)'">
+              <span style="font-size:1.5rem;">📷</span>
+              <div><strong style="display:block;font-size:.85rem;">Pexels</strong><p style="font-size:.78rem;color:var(--txt1);">pexels.com — 100% free, no watermark</p></div>
+            </a>
+          </div>
+          <p style="font-size:.78rem;color:var(--txt1);margin-top:12px;line-height:1.6;">💡 <strong>Tip:</strong> On Unsplash, right-click any photo → Copy image address. Paste that URL in the Photo panel above. Make sure it starts with <code style="background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px;font-size:.76rem;">https://images.unsplash.com/photo-</code></p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STORAGE KEYS ───
+const K_LEADS    = 'almighty_leads';
+const K_SETTINGS = 'almighty_settings';
+const K_PHOTOS   = 'almighty_photos';
+const K_AUTH     = 'almighty_auth';
+
+// ─── DEFAULT PHOTOS (all site images) ───
+const DEFAULT_PHOTOS = [
+  { id:'about-main',   label:'About — Main Image',        src:'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&q=80&auto=format&fit=crop', alt:'Dark professional gym interior' },
+  { id:'about-small',  label:'About — Side Image',        src:'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&q=80&auto=format&fit=crop', alt:'Bodybuilder training in dark aesthetic' },
+  { id:'gallery-1',    label:'Gallery — Dumbbells',       src:'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=500&q=80&auto=format&fit=crop', alt:'Black dumbbells on rack' },
+  { id:'gallery-2',    label:'Gallery — Barbell',         src:'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=500&q=80&auto=format&fit=crop', alt:'Barbell and weight plates' },
+  { id:'gallery-3',    label:'Gallery — Bodybuilder',     src:'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&q=80&auto=format&fit=crop', alt:'Bodybuilder dark aesthetic gym' },
+  { id:'gallery-4',    label:'Gallery — Cardio',          src:'https://images.unsplash.com/photo-1576678927484-cc907957088c?w=500&q=80&auto=format&fit=crop', alt:'Cardio treadmill machines' },
+  { id:'gallery-5',    label:'Gallery — Functional',      src:'https://images.unsplash.com/photo-1574680178050-55c6a6a96e0a?w=500&q=80&auto=format&fit=crop', alt:'Functional training cables' },
+  { id:'gallery-6',    label:'Gallery — Kettlebell',      src:'https://images.unsplash.com/photo-1593079831268-3381b0db4a77?w=500&q=80&auto=format&fit=crop', alt:'Kettlebell area' },
+  { id:'trainer-arjun',label:'Trainer — Arjun Sharma',   src:'https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=400&q=80&auto=format&fit=crop&crop=faces', alt:'Head Coach Arjun Sharma' },
+  { id:'trainer-priya',label:'Trainer — Priya Nair',     src:'https://images.unsplash.com/photo-1548690312-e3b507d8c110?w=400&q=80&auto=format&fit=crop&crop=faces', alt:'HIIT Coach Priya Nair' },
+  { id:'trainer-rohan',label:'Trainer — Rohan Mehta',    src:'https://images.unsplash.com/photo-1534367507873-d2d7e24c797f?w=400&q=80&auto=format&fit=crop&crop=faces', alt:'Nutrition Coach Rohan Mehta' },
+];
+
+const DEFAULT_SETTINGS = {
+  phone:'+91 99999 99999', wa:'919999999999',
+  email:'info@almightygym.in',
+  addr:'123 Power Street, Fitness Nagar, Gurugram',
+  pin:'122505',
+  t1:'Mon–Sat: 5:00 AM – 11:00 PM', t2:'Sun: 6:00 AM – 8:00 PM',
+  ig:'', fb:'', pass:'almighty@123'
+};
+
+// ─── HELPERS ───
+const getS  = () => { try{return {...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem(K_SETTINGS)||'{}')}}catch{return DEFAULT_SETTINGS} };
+const getL  = () => { try{return JSON.parse(localStorage.getItem(K_LEADS)||'[]')}catch{return []} };
+const getP  = () => { try{const saved=JSON.parse(localStorage.getItem(K_PHOTOS)||'{}'); return DEFAULT_PHOTOS.map(p=>({...p,src:saved[p.id]||p.src}))}catch{return DEFAULT_PHOTOS} };
+const saveS = (s) => localStorage.setItem(K_SETTINGS, JSON.stringify(s));
+const toast = (id) => { const t=document.getElementById(id); t.style.display='flex'; setTimeout(()=>t.style.display='none',2800); };
+
+// ─── LOGIN ───
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  const s = getS();
+  if ((u==='admin'||u==='') && p===(s.pass||'almighty@123')) {
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('mainLayout').style.display='flex';
+    localStorage.setItem(K_AUTH,'1');
+    initAdmin();
+  } else {
+    document.getElementById('loginErr').style.display='block';
+  }
+}
+function doLogout() {
+  localStorage.removeItem(K_AUTH);
+  document.getElementById('mainLayout').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginErr').style.display='none';
+}
+document.getElementById('loginPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+if (localStorage.getItem(K_AUTH)==='1') {
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('mainLayout').style.display='flex';
+  initAdmin();
+}
+
+// ─── PANEL NAV ───
+function showPanel(name, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles={dashboard:'Dashboard',leads:'Enquiries',photos:'Change Photos',settings:'Settings',export:'Export & Deploy'};
+  document.getElementById('panelTitle').textContent = titles[name]||name;
+  if (name==='leads')    renderLeads();
+  if (name==='dashboard') renderDashboard();
+  if (name==='photos')   renderPhotos();
+  if (name==='settings') loadSettingsForm();
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+// ─── INIT ───
+function initAdmin() {
+  renderDashboard();
+  updateBadge();
+}
+
+// ─── DASHBOARD ───
+function renderDashboard() {
+  const L=getL(), today=new Date().toDateString();
+  document.getElementById('s-total').textContent=L.length;
+  document.getElementById('s-today').textContent=L.filter(l=>new Date(l.date).toDateString()===today).length;
+  document.getElementById('s-pro').textContent=L.filter(l=>(l.plan||'').toLowerCase().includes('pro')).length;
+  document.getElementById('s-elite').textContent=L.filter(l=>(l.plan||'').toLowerCase().includes('elite')).length;
+  const recent=L.slice(-5).reverse();
+  document.getElementById('recentTable').innerHTML = recent.length ? buildTable(recent) : '<div class="empty"><i class="fas fa-inbox"></i><p>No enquiries yet. Share your website to start getting leads!</p></div>';
+}
+function updateBadge() { document.getElementById('leadCount').textContent=getL().length; }
+
+// ─── LEADS ───
+function buildTable(data) {
+  if (!data.length) return '<div class="empty"><i class="fas fa-search"></i><p>No matching results.</p></div>';
+  const rows=data.map(l=>{
+    const pc = l.plan ? (l.plan.toLowerCase().includes('pro')?'pb-p':l.plan.toLowerCase().includes('elite')?'pb-e':l.plan.toLowerCase().includes('basic')?'pb-b':'pb-o') : 'pb-o';
+    const d  = l.date ? new Date(l.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'}) : '—';
+    const ph = (l.phone||'').replace(/\D/g,'');
+    return `<tr>
+      <td><strong>${l.name||'—'}</strong></td>
+      <td class="muted">${l.phone||'—'}</td>
+      <td class="muted">${l.email||'—'}</td>
+      <td><span class="pb ${pc}">${l.plan||'—'}</span></td>
+      <td class="muted" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${l.msg||''}">${l.msg||'—'}</td>
+      <td class="muted">${d}</td>
+      <td><div class="act-btns">
+        <a href="https://wa.me/${ph}?text=Hi+${encodeURIComponent(l.name||'')}%2C+thanks+for+your+enquiry!" target="_blank" class="act-btn" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        <a href="mailto:${l.email||''}" class="act-btn" title="Email"><i class="fas fa-envelope"></i></a>
+        <button class="act-btn del" onclick="deleteLead('${l.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  return `<table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Plan</th><th>Message</th><th>Date</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function renderLeads() {
+  const q=(document.getElementById('searchQ')?.value||'').toLowerCase();
+  let L=getL().reverse();
+  if(q) L=L.filter(l=>(l.name+l.phone+l.email+l.plan).toLowerCase().includes(q));
+  document.getElementById('leadsTable').innerHTML=buildTable(L);
+}
+function deleteLead(id) {
+  if(!confirm('Delete this enquiry?')) return;
+  localStorage.setItem(K_LEADS, JSON.stringify(getL().filter(l=>l.id!==id)));
+  renderLeads(); renderDashboard(); updateBadge();
+}
+function clearLeads() {
+  if(!confirm('Delete ALL enquiries? Cannot be undone.')) return;
+  localStorage.setItem(K_LEADS,'[]');
+  renderLeads(); renderDashboard(); updateBadge();
+}
+function exportCSV() {
+  const L=getL();
+  if(!L.length) return alert('No enquiries to export.');
+  const h=['Name','Phone','Email','Plan','Message','Date'];
+  const rows=L.map(l=>[l.name,l.phone,l.email,l.plan,l.msg,l.date].map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(','));
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent([h.join(','),...rows].join('\n'));
+  a.download='almighty-gym-enquiries.csv'; a.click();
+}
+
+// ─── PHOTOS ───
+function renderPhotos() {
+  const photos = getP();
+  document.getElementById('photoGrid').innerHTML = photos.map(p=>`
+    <div class="photo-item" id="pi-${p.id}">
+      <div class="photo-preview">
+        <img id="img-${p.id}" src="${p.src}" alt="${p.label}" onerror="this.style.opacity='.2'" />
+        <div class="photo-overlay"><i class="fas fa-image" style="color:#fff;font-size:1.8rem;opacity:.7;"></i></div>
+      </div>
+      <div class="photo-body">
+        <label>Photo Section</label>
+        <div class="photo-name">${p.label}</div>
+        <input class="url-input" id="url-${p.id}" value="${p.src}" placeholder="Paste new image URL..." oninput="previewPhoto('${p.id}')" />
+        <div class="photo-actions">
+          <button class="btn btn-ghost" style="font-size:.75rem;" onclick="resetPhoto('${p.id}')"><i class="fas fa-undo"></i> Reset</button>
+          <button class="btn btn-red" style="font-size:.75rem;" onclick="saveOnePhoto('${p.id}')"><i class="fas fa-check"></i> Apply</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function previewPhoto(id) {
+  const url = document.getElementById('url-'+id)?.value?.trim();
+  const img = document.getElementById('img-'+id);
+  if (img && url) { img.style.opacity='1'; img.src = url; }
+}
+
+function saveOnePhoto(id) {
+  const url = document.getElementById('url-'+id)?.value?.trim();
+  if (!url) return;
+  const saved = (() => { try{return JSON.parse(localStorage.getItem(K_PHOTOS)||'{}')}catch{return {}} })();
+  saved[id] = url;
+  localStorage.setItem(K_PHOTOS, JSON.stringify(saved));
+  const img = document.getElementById('img-'+id);
+  if (img) img.src = url;
+  // Quick visual confirm
+  const btn = event.target.closest('button');
+  if(btn) { const old=btn.innerHTML; btn.innerHTML='<i class="fas fa-check-circle"></i> Done!'; setTimeout(()=>btn.innerHTML=old,1500); }
+}
+
+function resetPhoto(id) {
+  const def = DEFAULT_PHOTOS.find(p=>p.id===id);
+  if (!def) return;
+  const saved = (() => { try{return JSON.parse(localStorage.getItem(K_PHOTOS)||'{}')}catch{return {}} })();
+  delete saved[id];
+  localStorage.setItem(K_PHOTOS, JSON.stringify(saved));
+  document.getElementById('url-'+id).value = def.src;
+  const img = document.getElementById('img-'+id);
+  if (img) img.src = def.src;
+}
+
+function applyPhotoChanges() {
+  const saved = {};
+  DEFAULT_PHOTOS.forEach(p => {
+    const url = document.getElementById('url-'+p.id)?.value?.trim();
+    if (url && url !== p.src) saved[p.id] = url;
+  });
+  localStorage.setItem(K_PHOTOS, JSON.stringify(saved));
+  toast('photo-toast');
+}
+
+// ─── SETTINGS ───
+function loadSettingsForm() {
+  const s=getS();
+  ['phone','wa','email','addr','pin','t1','t2','ig','fb'].forEach(k=>{
+    const el=document.getElementById('s-'+k); if(el) el.value=s[k]||'';
+  });
+}
+function saveContact() {
+  const s=getS();
+  ['phone','wa','email','addr','pin'].forEach(k=>{
+    const el=document.getElementById('s-'+k); if(el) s[k]=el.value.trim();
+  });
+  saveS(s); toast('toast-contact');
+}
+function saveMisc() {
+  const s=getS();
+  ['t1','t2','ig','fb'].forEach(k=>{
+    const el=document.getElementById('s-'+k); if(el) s[k]=el.value.trim();
+  });
+  saveS(s); toast('toast-misc');
+}
+function savePass() {
+  const np=document.getElementById('s-np').value.trim();
+  const cp=document.getElementById('s-cp').value.trim();
+  if (!np) return alert('Please enter a new password.');
+  if (np!==cp) return alert('Passwords do not match!');
+  const s=getS(); s.pass=np; saveS(s);
+  document.getElementById('s-np').value=''; document.getElementById('s-cp').value='';
+  toast('toast-pass');
+}
+
+// ─── EXPORT (Generate updated index.html with baked-in settings & photos) ───
+function generateExport() {
+  const btn=event.target.closest('button');
+  const old=btn.innerHTML;
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Generating...';
+  btn.disabled=true;
+
+  setTimeout(()=>{
+    try {
+      const s=getS();
+      const photos=getP();
+
+      // Fetch current index.html source via XHR (same origin)
+      fetch('index.html')
+        .then(r=>r.text())
+        .then(html=>{
+          // Replace all photo srcs
+          photos.forEach(p=>{
+            // Replace src in the img tag that has matching alt
+            const regex = new RegExp(`(<img[^>]*alt="${p.alt.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}"[^>]*src=")[^"]*(")`,'g');
+            html = html.replace(regex, `$1${p.src}$2`);
+            // Also handle reversed src/alt order
+            const regex2 = new RegExp(`(<img[^>]*src=")[^"]*("[^>]*alt="${p.alt.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}")`,'g');
+            html = html.replace(regex2, `$1${p.src}$2`);
+          });
+
+          // Replace contact info (update visible text)
+          // Phone
+          html = html.replace(/(href="tel:[^"]*">[^<]*<)/g, `href="tel:${s.phone.replace(/\s/g,'')}">${s.phone}<`);
+          // Email
+          html = html.replace(/(href="mailto:[^"]*">[^<]*<)/g, `href="mailto:${s.email}">${s.email}<`);
+          // WhatsApp links
+          html = html.replace(/wa\.me\/\d+/g, `wa.me/${s.wa}`);
+          // Address in footer / contact (target specific placeholder texts)
+          html = html.replace(/123 Power Street, Fitness Nagar, New Delhi — 110001/g, `${s.addr} — ${s.pin}`);
+          html = html.replace(/123 Power Street, New Delhi/g, `${s.addr}, ${s.pin}`);
+          html = html.replace(/123 Power Street, Fitness Nagar,<br \/>[\s\S]*?New Delhi — 110001/g, `${s.addr}<br />${s.pin}`);
+          // Pincode in timings if embedded
+          html = html.replace(/Mon–Sat: 5:00 AM – 11:00 PM/g, s.t1 || 'Mon–Sat: 5:00 AM – 11:00 PM');
+          html = html.replace(/Sun: 6:00 AM – 8:00 PM/g, s.t2 || 'Sun: 6:00 AM – 8:00 PM');
+
+          // Add export comment marker
+          html = html.replace('</head>', `<!-- Generated by Almighty Admin on ${new Date().toLocaleString('en-IN')} -->\n</head>`);
+
+          const a=document.createElement('a');
+          a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);
+          a.download='index.html'; a.click();
+          btn.innerHTML='<i class="fas fa-check-circle"></i> Downloaded!';
+          setTimeout(()=>{ btn.innerHTML=old; btn.disabled=false; },3000);
+        })
+        .catch(()=>{
+          alert('Could not load index.html. Make sure the admin panel is opened from inside the almighty-gym folder.');
+          btn.innerHTML=old; btn.disabled=false;
+        });
+    } catch(e) {
+      alert('Error: '+e.message);
+      btn.innerHTML=old; btn.disabled=false;
+    }
+  },200);
+}
+
+// ─── CROSS-TAB LEAD SYNC ───
+window.addEventListener('storage',e=>{
+  if (e.key===K_LEADS) { updateBadge(); renderDashboard(); if(document.getElementById('panel-leads').classList.contains('active')) renderLeads(); }
+});
+</script>
+</body>
+</html>

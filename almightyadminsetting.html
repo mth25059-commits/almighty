@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Almighty Gym | Admin Settings</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <style>
+    :root {
+      --bg0:  #080808;
+      --bg1:  #0f0f0f;
+      --bg2:  #161616;
+      --bg3:  #1e1e1e;
+      --red:  #c0392b;
+      --red2: #a93226;
+      --red-glow: rgba(192,57,43,.15);
+      --red-border: rgba(192,57,43,.35);
+      --gold: #c9a84c;
+      --txt0: #ececec;
+      --txt1: #a8a8a8;
+      --txt2: #5c5c5c;
+      --bdr:  rgba(255,255,255,.07);
+      --bdr2: rgba(255,255,255,.12);
+      --rad: 12px;
+      --rad-lg: 18px;
+      --ease: cubic-bezier(.4,0,.2,1);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg0);
+      color: var(--txt0);
+      line-height: 1.6;
+      padding: 0;
+      min-height: 100vh;
+    }
+    
+    /* Navbar style matching main site */
+    .admin-nav {
+      background: var(--bg1);
+      border-bottom: 1px solid var(--bdr);
+      height: 68px;
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-container {
+      max-width: 1300px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: .08em;
+      color: var(--txt0);
+      text-decoration: none;
+    }
+    .logo-accent { color: var(--red); }
+    .nav-links { display: flex; gap: 10px; align-items: center; }
+    .nav-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: .85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      text-decoration: none;
+      transition: all 0.3s var(--ease);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-active {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-outline {
+      border: 1px solid var(--bdr2);
+      color: var(--txt1);
+      background: var(--bg2);
+    }
+    .btn-outline:hover {
+      border-color: var(--red);
+      color: var(--txt0);
+    }
+
+    /* Container layout */
+    .admin-container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+    .admin-header {
+      margin-bottom: 30px;
+    }
+    .admin-title h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: .05em;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .admin-title p {
+      color: var(--txt1);
+      font-size: .9rem;
+    }
+
+    /* Form Card */
+    .settings-card {
+      background: var(--bg2);
+      border: 1px solid var(--bdr);
+      border-radius: var(--rad-lg);
+      padding: 36px;
+      box-shadow: var(--card-shadow);
+    }
+    .settings-form {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-group label {
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--txt1);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .form-group input, .form-group textarea {
+      background: var(--bg1);
+      border: 1px solid var(--bdr);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--txt0);
+      font-family: 'Inter', sans-serif;
+      font-size: .92rem;
+      outline: none;
+      transition: all 0.3s var(--ease);
+      width: 100%;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px var(--red-glow);
+    }
+    .form-group p {
+      font-size: .78rem;
+      color: var(--txt2);
+      margin-top: 4px;
+    }
+    .form-actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .btn-save {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 28px;
+      font-weight: 600;
+      font-size: .9rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+    }
+    .btn-save:hover {
+      background: var(--red2);
+      box-shadow: 0 4px 15px rgba(192, 57, 43, 0.3);
+    }
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--bdr2);
+      color: var(--txt1);
+      border-radius: 8px;
+      padding: 14px 24px;
+      font-weight: 600;
+      font-size: .9rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-reset:hover {
+      border-color: var(--red);
+      color: var(--txt0);
+    }
+
+    /* Success Alert */
+    .success-alert {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: rgba(46, 158, 91, 0.1);
+      border: 1px solid rgba(46, 158, 91, 0.3);
+      padding: 16px;
+      border-radius: 8px;
+      color: #2e9e5b;
+      margin-bottom: 24px;
+      font-size: .92rem;
+    }
+    .success-alert i { font-size: 1.2rem; }
+
+    /* Instructions card */
+    .instructions-card {
+      background: var(--bg1);
+      border: 1px solid var(--bdr);
+      border-radius: var(--rad);
+      padding: 24px;
+      margin-top: 30px;
+    }
+    .instructions-card h3 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: var(--txt0);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .instructions-card h3 i { color: var(--gold); }
+    .instructions-card ul {
+      padding-left: 20px;
+      list-style-type: disc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: .85rem;
+      color: var(--txt1);
+    }
+
+    @media (max-width: 600px) {
+      .settings-card { padding: 24px; }
+      .form-actions { flex-direction: column; }
+      .btn-reset { order: 2; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN NAV -->
+  <nav class="admin-nav">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">💪</span> ALMIGHTY <span class="logo-accent">ADMIN</span>
+      </a>
+      <div class="nav-links">
+        <a href="almightyadmin.html" class="nav-btn btn-outline"><i class="fas fa-users"></i> Leads</a>
+        <a href="almightyadminsetting.html" class="nav-btn btn-active"><i class="fas fa-cog"></i> Settings</a>
+        <a href="index.html" class="nav-btn btn-outline"><i class="fas fa-external-link-alt"></i> View Site</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="admin-container">
+    
+    <!-- HEADER -->
+    <div class="admin-header">
+      <div class="admin-title">
+        <h1>Gym Contact Settings</h1>
+        <p>Dynamically update the contact phone numbers, WhatsApp, emails, and address of Almighty Gym.</p>
+      </div>
+    </div>
+
+    <!-- SUCCESS ALERT -->
+    <div class="success-alert" id="successAlert">
+      <i class="fas fa-check-circle"></i>
+      <span>Settings saved successfully! Visit the website home page to see changes.</span>
+    </div>
+
+    <!-- SETTINGS CARD -->
+    <div class="settings-card">
+      <form class="settings-form" id="settingsForm">
+        
+        <div class="form-group">
+          <label for="setPhone">Phone Number</label>
+          <input type="text" id="setPhone" placeholder="+91 99999 99999" required />
+          <p>This number will appear in the headers, phone links, and footers of the main site.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="setWhatsapp">WhatsApp Chat Number</label>
+          <input type="text" id="setWhatsapp" placeholder="919999999999" required />
+          <p>Enter number with country code, but WITHOUT any spaces, plus (+) sign, or dashes (e.g. 919999999999).</p>
+        </div>
+
+        <div class="form-group">
+          <label for="setEmail">Email Address</label>
+          <input type="email" id="setEmail" placeholder="info@almightygym.in" required />
+          <p>Main contact email for enquiries and link references.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="setAddress">Gym Physical Address</label>
+          <textarea id="setAddress" rows="3" placeholder="123 Power Street, Fitness Nagar, New Delhi — 110001" required></textarea>
+          <p>Full physical address which displays in the contacts block and map labels.</p>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-reset" id="resetBtn">Reset Defaults</button>
+          <button type="submit" class="btn-save"><i class="fas fa-save"></i> Save Settings</button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- INSTRUCTIONS -->
+    <div class="instructions-card">
+      <h3><i class="fas fa-lightbulb"></i> How this works:</h3>
+      <ul>
+        <li>These settings use HTML5 <code>localStorage</code> to override the default text in your browser.</li>
+        <li>Since we host this dynamically on GitHub / Vercel without a complex paid SQL database, your settings are saved locally inside your user's browser.</li>
+        <li>Any user visiting your hosted page will see your default variables. If you want to permanently hardcode these defaults for ALL users, simply open <code>index.html</code> and edit the default values inside the comments.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('settingsForm');
+      const successAlert = document.getElementById('successAlert');
+      const resetBtn = document.getElementById('resetBtn');
+
+      // Inputs
+      const phoneInput = document.getElementById('setPhone');
+      const waInput = document.getElementById('setWhatsapp');
+      const emailInput = document.getElementById('setEmail');
+      const addrInput = document.getElementById('setAddress');
+
+      // Defaults
+      const defaults = {
+        phone: '+91 99999 99999',
+        whatsapp: '919999999999',
+        email: 'info@almightygym.in',
+        address: '123 Power Street, Fitness Nagar, New Delhi — 110001'
+      };
+
+      function loadSettings() {
+        const settings = JSON.parse(localStorage.getItem('gym_settings')) || defaults;
+        phoneInput.value = settings.phone;
+        waInput.value = settings.whatsapp;
+        emailInput.value = settings.email;
+        addrInput.value = settings.address;
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        // Clean WhatsApp input just in case
+        let cleanWA = waInput.value.replace(/[^0-9]/g, '');
+
+        const newSettings = {
+          phone: phoneInput.value.trim(),
+          whatsapp: cleanWA,
+          email: emailInput.value.trim(),
+          address: addrInput.value.trim()
+        };
+
+        localStorage.setItem('gym_settings', JSON.stringify(newSettings));
+        
+        // Show alert
+        successAlert.style.display = 'flex';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        setTimeout(() => {
+          successAlert.style.display = 'none';
+        }, 5000);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        if (confirm('Reset contact settings to original default values?')) {
+          localStorage.removeItem('gym_settings');
+          loadSettings();
+          successAlert.style.display = 'flex';
+          successAlert.querySelector('span').innerText = 'Reset to standard defaults! Visit the home page to see changes.';
+          setTimeout(() => successAlert.style.display = 'none', 5000);
+        }
+      });
+
+      loadSettings();
+    });
+  </script>
+</body>
+</html>
